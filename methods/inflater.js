@@ -13,7 +13,15 @@ module.exports = function (/*Buffer*/ inbuf, /*number*/ expectedLength) {
 
     return {
         inflate: function () {
-            return zlib.inflateRawSync(inbuf, option);
+            var result = zlib.inflateRawSync(inbuf, option);
+            // zlib only honours maxOutputLength from Node 15 on. Enforce the cap by
+            // hand as well, so older runtimes also reject an entry that inflates past
+            // its declared size now that callers no longer copy the output into a
+            // buffer pre-allocated from that size.
+            if (result.length > maxOutputLength) {
+                throw Errors.MAX_OUTPUT_EXCEEDED();
+            }
+            return result;
         },
 
         inflateAsync: function (/*Function*/ callback) {

@@ -68,6 +68,10 @@ describe("method - inflater", () => {
         it("inflates a genuinely empty stream declaring a size of 0", () => {
             expect(new Inflater(zlib.deflateRawSync(Buffer.alloc(0)), 0).inflate()).to.have.lengthOf(0);
         });
+
+        it("fails when the output exceeds the declared size", () => {
+            expect(() => new Inflater(deflated, 1).inflate()).to.throw();
+        });
     });
 });
 
